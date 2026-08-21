@@ -1,0 +1,303 @@
+# ============================================================================
+# EXPERIMENTO 04 - UNDERFITTING E OVERFITTING
+# ============================================================================
+
+import sys
+from sklearn.linear_model import Lasso
+from sklearn.linear_model import Ridge
+from sklearn.metrics import mean_squared_error
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.model_selection import train_test_split
+import matplotlib.pyplot as plt
+import numpy as np
+import math
+
+# ----------------------------------------------------------------------------
+# CONFIGURAÇÃO DO SCRIPT
+# ----------------------------------------------------------------------------
+
+grau_polinomial = 9       # grau da regressão polinomial
+
+numero_de_amostras = 20   # número de amostras
+
+# ----------------------------------------------------------------------------
+# DEFINIR UMA FUNÇÃO SENOIDAL BASE PARA GERAR AS AMOSTRAS
+# ----------------------------------------------------------------------------
+
+x_base = np.linspace(0.00, 1.00, num=101).reshape(-1, 1)
+y_base = np.sin(2*np.pi*x_base)
+
+# ----------------------------------------------------------------------------
+# GERAR AMOSTRAS ALEATÓRIAS COM DESVIO PADRÃO DE 0.2 EM TORNO DA
+# FUNÇÃO SENOIDAL
+# ----------------------------------------------------------------------------
+
+np.random.seed(0)
+
+x = np.random.rand(numero_de_amostras, 1)
+y = np.sin(2*np.pi*x) + 0.20*np.random.randn(numero_de_amostras, 1)
+
+# ----------------------------------------------------------------------------
+# DIVIDIR AS AMOSTRAS ENTRE CONJUNTO DE TREINAMENTO E CONJUNTO DE TESTE
+# ----------------------------------------------------------------------------
+
+x_treino, x_teste, y_treino, y_teste = train_test_split(
+    x,
+    y,
+    test_size=0.5
+)
+
+# ----------------------------------------------------------------------------
+# VISUALIZAR AS AMOSTRAS EM UM GRÁFICO DE DISPERSÃO
+# ----------------------------------------------------------------------------
+
+plt.figure(figsize=(12, 12))
+
+plt.title("AMOSTRAS DISPONÍVEIS")
+
+plt.plot(
+    x_base,
+    y_base,
+    color='gray',
+    linestyle='dotted',
+    label='Função-alvo (desconhecida)'
+)
+
+plt.scatter(
+    x_treino,
+    y_treino,
+    color='green',
+    marker='o',
+    s=120,
+    alpha=0.5,
+    label='amostras de treinamento'
+)
+
+plt.scatter(
+    x_teste,
+    y_teste,
+    color='red',
+    marker='o',
+    s=120,
+    alpha=0.5,
+    label='amostras de teste'
+)
+
+
+plt.xlabel('X')
+plt.ylabel('Y')
+
+plt.legend()
+
+plt.show()
+
+# sys.exit()
+
+# ----------------------------------------------------------------------------
+# TREINAR E TESTAR UM MODELO DE REGRESSÃO POLINOMIAL
+# ----------------------------------------------------------------------------
+
+# instanciar e ajustar um objeto PolynomialFeatures
+
+pf = PolynomialFeatures(degree=grau_polinomial)
+pf = pf.fit(x_treino)
+
+# transformar a matriz x incluindo os atributos polinomiais
+
+x_treino_trans = pf.transform(x_treino)
+x_teste_trans = pf.transform(x_teste)
+x_base_trans = pf.transform(x_base)
+
+# instanciar e treinar um modelo de regressão linear
+
+modelo = LinearRegression()
+modelo = modelo.fit(x_treino_trans, y_treino)
+
+# obter respostas do modelo DENTRO e FORA da amostra
+
+y_resposta_treino = modelo.predict(x_treino_trans)
+y_resposta_teste = modelo.predict(x_teste_trans)
+y_resposta_base = modelo.predict(x_base_trans)
+
+# calcular métricas de erro das respostas
+
+rmse_in = math.sqrt(mean_squared_error(y_resposta_treino, y_treino))
+rmse_out = math.sqrt(mean_squared_error(y_resposta_teste, y_teste))
+
+# ----------------------------------------------------------------------------
+# VISUALIZAR GRAFICAMENTE OS RESULTADOS
+# ----------------------------------------------------------------------------
+
+plt.figure(figsize=(16, 7))
+
+quadro1 = plt.subplot(121)
+plt.ylim(-1.5, 1.5)
+
+quadro2 = plt.subplot(122)
+plt.ylim(-1.5, 1.5)
+
+# exibir resultados DENTRO da amostra
+
+quadro1.title.set_text(
+    ("Regressão de grau %d\n" % grau_polinomial) +
+    "Desempenho DENTRO da amostra\n" +
+    ("RMSE: %.4f" % rmse_in)
+)
+
+# quadro1.plot(
+#     x_base,
+#     y_base,
+#     color='gray',
+#     linestyle='dotted',
+#     label='Função-alvo (desconhecida)'
+# )
+
+quadro1.scatter(
+    x_treino,
+    y_treino,
+    color='green',
+    marker='o',
+    s=120,
+    alpha=0.5,
+    label='amostras de treinamento'
+)
+
+quadro1.scatter(
+    x_treino,
+    y_resposta_treino,
+    color='blue',
+    marker='x',
+    s=150,
+    alpha=0.5,
+    label='respostas do modelo'
+)
+
+quadro1.plot(
+    x_base,
+    y_resposta_base,
+    color='blue',
+    linestyle='dotted',
+    label='função de decisão'
+)
+
+
+# exibir resultados FORA da amostra
+
+quadro2.title.set_text(
+    ("Regressão de grau %d\n" % grau_polinomial) +
+    "Desempenho FORA da amostra\n" +
+    ("RMSE: %.4f" % rmse_out)
+)
+
+quadro2.plot(
+    x_base,
+    y_base,
+    color='gray',
+    linestyle='dotted',
+    label='Função-alvo (desconhecida)'
+)
+
+quadro2.scatter(
+    x_teste,
+    y_teste,
+    color='red',
+    marker='o',
+    s=120,
+    alpha=0.5,
+    label='amostras de teste'
+)
+
+quadro2.scatter(
+    x_teste,
+    y_resposta_teste,
+    color='blue',
+    marker='x',
+    s=150,
+    alpha=0.5,
+    label='respostas do modelo'
+)
+
+quadro2.plot(
+    x_base,
+    y_resposta_base,
+    color='blue',
+    linestyle='dotted',
+    label='função de decisão'
+)
+
+plt.show()
+sys.exit()
+
+# input("Aperte <Enter> para continuar ...")
+
+print("Coeficientes do polinômio:\n",
+      np.concatenate((modelo.intercept_, modelo.coef_[0][1:])))
+
+
+# ------------------------------------------------------------------------------
+#  Verificar erro DENTRO e FORA da amostra em funcao do grau do polinomio
+# ------------------------------------------------------------------------------
+
+
+print('           Regressao Simples   |  Regressao RIDGE (L2)  |  Regressao LASSO (L1)')
+print(' ')
+print(' Grau     Erro IN    Erro OUT  |   Erro IN    Erro OUT  |   Erro IN    Erro OUT')
+print(' ----     -------    --------  |   -------    --------  |   -------    --------')
+
+# modelo_ridge = Ridge ( alpha = np.power(10,-3.8))
+# modelo_lasso = Lasso ( alpha = 1.E-9 )
+
+modelo = LinearRegression()
+modelo_ridge = Ridge(alpha=np.power(10, -3.8))
+modelo_lasso = Lasso(alpha=np.power(10, -3.7), max_iter=10000000)
+
+for degree in range(1, 9):
+
+    pf = PolynomialFeatures(degree)
+    modelo = LinearRegression()
+
+    # treinamento dos três modelos
+
+    x_treino_poly = pf.fit_transform(x_treino)
+
+    modelo = modelo.fit(x_treino_poly, y_treino)
+
+    modelo_ridge = modelo_ridge.fit(x_treino_poly, y_treino)
+    modelo_lasso = modelo_lasso.fit(x_treino_poly, y_treino)
+
+    # predict dentro da amostra
+
+    y_treino_pred = modelo.predict(x_treino_poly)
+
+    y_treino_pred_ridge = modelo_ridge.predict(x_treino_poly)
+    y_treino_pred_lasso = modelo_lasso.predict(x_treino_poly)
+
+    # predict fora da amostra
+
+    x_teste_poly = pf.transform(x_teste)
+
+    y_teste_pred = modelo.predict(x_teste_poly)
+
+    y_teste_pred_ridge = modelo_ridge.predict(x_teste_poly)
+    y_teste_pred_lasso = modelo_lasso.predict(x_teste_poly)
+
+    # calcular os erros
+
+    RMSE_in = math.sqrt(mean_squared_error(y_treino, y_treino_pred))
+    RMSE_out = math.sqrt(mean_squared_error(y_teste, y_teste_pred))
+
+    RMSE_in_ridge = math.sqrt(mean_squared_error(y_treino, y_treino_pred_ridge))
+    RMSE_out_ridge = math.sqrt(mean_squared_error(y_teste, y_teste_pred_ridge))
+
+    RMSE_in_lasso = math.sqrt(mean_squared_error(y_treino, y_treino_pred_lasso))
+    RMSE_out_lasso = math.sqrt(mean_squared_error(y_teste, y_teste_pred_lasso))
+
+    print(str('   %2d' % degree) + '  ' +
+          str('%10.4f' % RMSE_in) + '  ' +
+          str('%10.4f' % RMSE_out) + '  |' +
+          str('%10.4f' % RMSE_in_ridge) + '  ' +
+          str('%10.4f' % RMSE_out_ridge) + '  |' +
+          str('%10.4f' % RMSE_in_lasso) + '  ' +
+          str('%10.4f' % RMSE_out_lasso)
+          )

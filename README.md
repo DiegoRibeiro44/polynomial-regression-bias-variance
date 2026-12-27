@@ -62,3 +62,7 @@ Na regressão simples, o erro de treino sempre cai com o grau, enquanto o erro d
 
 - São apenas 10 amostras de treino e 10 de teste, com uma única divisão; os valores mudam bastante com outra semente.
 - Os valores de `alpha` de Ridge e Lasso são fixos no código, sem validação cruzada.
+
+## Licença
+
+Código sob a [licença MIT](LICENSE). Dados, enunciados e outros materiais de terceiros seguem os termos de origem.

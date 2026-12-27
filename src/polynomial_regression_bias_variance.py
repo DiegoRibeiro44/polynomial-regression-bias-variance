@@ -2,7 +2,6 @@
 # EXPERIMENTO 04 - UNDERFITTING E OVERFITTING
 # ============================================================================
 
-import sys
 from sklearn.linear_model import Lasso
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_squared_error
@@ -91,8 +90,6 @@ plt.ylabel('Y')
 plt.legend()
 
 plt.show()
-
-# sys.exit()
 
 # ----------------------------------------------------------------------------
 # TREINAR E TESTAR UM MODELO DE REGRESSÃO POLINOMIAL
@@ -227,7 +224,6 @@ quadro2.plot(
 )
 
 plt.show()
-sys.exit()
 
 # input("Aperte <Enter> para continuar ...")
 

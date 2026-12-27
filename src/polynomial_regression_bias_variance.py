@@ -2,7 +2,6 @@
 # EXPERIMENTO 04 - UNDERFITTING E OVERFITTING
 # ============================================================================
 
-import sys
 from sklearn.linear_model import Lasso
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_squared_error
@@ -92,8 +91,6 @@ plt.legend()
 
 plt.show()
 
-# sys.exit()
-
 # ----------------------------------------------------------------------------
 # TREINAR E TESTAR UM MODELO DE REGRESSÃO POLINOMIAL
 # ----------------------------------------------------------------------------
@@ -110,8 +107,10 @@ x_teste_trans = pf.transform(x_teste)
 x_base_trans = pf.transform(x_base)
 
 # instanciar e treinar um modelo de regressão linear
+# (com a tolerância padrão de 1.E-6, o scikit-learn >= 1.9 descarta parte dos
+#  termos polinomiais e o erro de treino deixa de cair com o aumento do grau)
 
-modelo = LinearRegression()
+modelo = LinearRegression(tol=1.E-15)
 modelo = modelo.fit(x_treino_trans, y_treino)
 
 # obter respostas do modelo DENTRO e FORA da amostra
@@ -227,7 +226,6 @@ quadro2.plot(
 )
 
 plt.show()
-sys.exit()
 
 # input("Aperte <Enter> para continuar ...")
 
@@ -248,14 +246,14 @@ print(' ----     -------    --------  |   -------    --------  |   -------    --
 # modelo_ridge = Ridge ( alpha = np.power(10,-3.8))
 # modelo_lasso = Lasso ( alpha = 1.E-9 )
 
-modelo = LinearRegression()
+modelo = LinearRegression(tol=1.E-15)
 modelo_ridge = Ridge(alpha=np.power(10, -3.8))
 modelo_lasso = Lasso(alpha=np.power(10, -3.7), max_iter=10000000)
 
 for degree in range(1, 9):
 
     pf = PolynomialFeatures(degree)
-    modelo = LinearRegression()
+    modelo = LinearRegression(tol=1.E-15)
 
     # treinamento dos três modelos
 
